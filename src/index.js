@@ -13,7 +13,9 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { typeDefs } from './schema/typeDefs.js';
-import { bodyTemperatureTypeDefs } from './schema/bodyTemperature.js';
+import { bodyTemperatureTypeDefs, temperatureExportTypeDefs } from './schema/bodyTemperature.js';
+// (reimport replaces line below)
+import { _unused } from './schema/bodyTemperature.js';
 import { bodyTemperatureResolvers } from './resolvers/bodyTemperature.js';
 import { createTemperatureReadingLoader, createTemperatureAggregateLoader } from './dataloaders/temperatureReadingLoader.js';
 import { resolvers } from './resolvers/index.js';
@@ -55,7 +57,7 @@ if (!KEYCLOAK_ISSUER) {
 console.log('âœ… Keycloak JWKS URL:', KEYCLOAK_JWKS_URL);
 console.log('âœ… Keycloak Issuer:', KEYCLOAK_ISSUER);
 
-const schema = makeExecutableSchema({ typeDefs: [typeDefs, bodyTemperatureTypeDefs], resolvers: [resolvers, bodyTemperatureResolvers] });
+const schema = makeExecutableSchema({ typeDefs: [typeDefs, bodyTemperatureTypeDefs, temperatureExportTypeDefs], resolvers: [resolvers, bodyTemperatureResolvers] });
 
 const server = new ApolloServer({
   schema,
@@ -472,4 +474,5 @@ process.on('SIGINT', async () => {
 });
 
 // Made with Bob
+
 

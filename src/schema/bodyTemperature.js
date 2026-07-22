@@ -94,6 +94,18 @@ export const bodyTemperatureTypeDefs = gql`
     ): [BodyTemperatureAggregate!]!
   }
 
+
+  extend type Query {
+    """
+    Health analytics export: body_temperature readings for a date range.
+    Passes through from wellness-summary service. Returns empty list when no data.
+    """
+    temperatureExport(
+      userId: ID!
+      fromDate: String!
+      toDate: String!
+    ): [BodyTemperatureReading!]!
+  }
   extend type Mutation {
     """
     Soft-deletes a temperature reading owned by the authenticated user.
@@ -104,3 +116,5 @@ export const bodyTemperatureTypeDefs = gql`
 `;
 
 // Made with Bob
+
+

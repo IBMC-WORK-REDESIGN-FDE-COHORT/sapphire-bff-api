@@ -37,7 +37,29 @@ export const bodyTemperatureResolvers = {
      * Validates JWT claims -> calls DataLoader -> returns BodyTemperatureReadingConnection
      * Apollo cache policy: cache-and-network (set at client; TTL >= 30 s)
      */
-    temperatureReadings: async (
+    
+    /**
+     * T040 — temperatureExport
+     * Passes through body_temperature export section from wellness-summary service.
+     * Validates JWT; no DataLoader needed (single bulk export call).
+     */
+    temperatureExport: async (_, { userId, fromDate, toDate }, { user }) => {
+      if (!user) throw Object.assign(new Error('Unauthorized'), { extensions: { code: 'UNAUTHENTICATED' } });
+
+      const token = user._token;
+      const WELLNESS_SUMMARY_URL = process.env.WELLNESS_SUMMARY_URL || 'http://localhost:8094';
+      const params = new URLSearchParams({ user_id: userId, from_date: fromDate, to_date: toDate });
+      const res = await fetch(
+        `${WELLNESS_SUMMARY_URL}/v1/temperature/export?${params}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (!res.ok) {
+        console.error(`[temperatureExport] upstream ${res.status} userId=${userId}`);
+        return [];
+      }
+      return res.json();
+    },
+temperatureReadings: async (
       _,
       { userId, fromDate, toDate, deviceId, first, after },
       { user, loaders }
@@ -102,3 +124,4 @@ export const bodyTemperatureResolvers = {
 };
 
 // Made with Bob
+
