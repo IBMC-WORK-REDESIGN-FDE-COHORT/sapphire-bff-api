@@ -1,4 +1,4 @@
-// Initialize OpenTelemetry FIRST (before any other imports)
+﻿// Initialize OpenTelemetry FIRST (before any other imports)
 import { initializeTracing } from './utils/tracing.js';
 initializeTracing();
 
@@ -13,6 +13,9 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { typeDefs } from './schema/typeDefs.js';
+import { bodyTemperatureTypeDefs } from './schema/bodyTemperature.js';
+import { bodyTemperatureResolvers } from './resolvers/bodyTemperature.js';
+import { createTemperatureReadingLoader, createTemperatureAggregateLoader } from './dataloaders/temperatureReadingLoader.js';
 import { resolvers } from './resolvers/index.js';
 import { HealthMetricsAPI } from './datasources/HealthMetricsAPI.js';
 import { TrendsAPI } from './datasources/TrendsAPI.js';
@@ -30,7 +33,7 @@ import { createClient } from 'redis';
 // Load environment variables
 dotenv.config();
 
-// Initialize Segment analytics (server-side) – must be after dotenv.config()
+// Initialize Segment analytics (server-side) â€“ must be after dotenv.config()
 initializeAnalytics();
 
 const app = express();
@@ -49,10 +52,10 @@ if (!KEYCLOAK_ISSUER) {
   throw new Error('KEYCLOAK_ISSUER environment variable is required');
 }
 
-console.log('✅ Keycloak JWKS URL:', KEYCLOAK_JWKS_URL);
-console.log('✅ Keycloak Issuer:', KEYCLOAK_ISSUER);
+console.log('âœ… Keycloak JWKS URL:', KEYCLOAK_JWKS_URL);
+console.log('âœ… Keycloak Issuer:', KEYCLOAK_ISSUER);
 
-const schema = makeExecutableSchema({ typeDefs, resolvers });
+const schema = makeExecutableSchema({ typeDefs: [typeDefs, bodyTemperatureTypeDefs], resolvers: [resolvers, bodyTemperatureResolvers] });
 
 const server = new ApolloServer({
   schema,
@@ -150,7 +153,7 @@ async function startServer() {
       });
     },
   }, wsServer);
-  console.log('✅ WebSocket server configured');
+  console.log('âœ… WebSocket server configured');
 
   // ============================================================================
   // SSE Endpoint for Recommendation Progress (MUST be before GraphQL middleware)
@@ -406,7 +409,7 @@ async function startServer() {
     }
   });
 
-  console.log('✅ SSE endpoint configured at /sse/recommendation-progress/:userId');
+  console.log('âœ… SSE endpoint configured at /sse/recommendation-progress/:userId');
 
   // ============================================================================
   // GraphQL Endpoint
@@ -444,9 +447,9 @@ async function startServer() {
   );
 
   httpServer.listen(PORT, () => {
-    console.log(`🚀 Server ready at http://localhost:${PORT}/graphql`);
-    console.log(`🔌 WebSocket ready at ws://localhost:${PORT}/graphql`);
-    console.log(`📝 Use Apollo Studio at http://localhost:${PORT}/graphql`);
+    console.log(`ðŸš€ Server ready at http://localhost:${PORT}/graphql`);
+    console.log(`ðŸ”Œ WebSocket ready at ws://localhost:${PORT}/graphql`);
+    console.log(`ðŸ“ Use Apollo Studio at http://localhost:${PORT}/graphql`);
   });
 }
 
@@ -469,3 +472,4 @@ process.on('SIGINT', async () => {
 });
 
 // Made with Bob
+
